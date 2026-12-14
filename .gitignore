@@ -3,7 +3,8 @@ __pycache__/
 .venv/
 venv/
 .env
-front/node_modules/
-front/dist/
+**/node_modules/
+**/dist/
 .DS_Store
 Thumbs.db
+Guia_Estudio_Exposicion_Monolito.pdf
