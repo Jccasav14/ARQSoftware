@@ -1,41 +1,36 @@
-# Campus Café — Traditional Monolithic Architecture
+# Campus Café — Traditional vs. Modular Monolithic Architecture
 
-Full-stack web application demonstrating a Traditional Monolithic Architecture (`1x Deploy`) with FastAPI, React, PostgreSQL, Prometheus, and Grafana.
+Full-stack comparison of two architectural styles implemented over the same university coffee shop domain (`Campus Café`) with FastAPI, React, PostgreSQL, Prometheus, and Grafana.
 
-## Architecture Overview
+## Repository Layout
 
-- Single backend process (`--workers 1`, port `8000`) serving both the REST API and compiled frontend (`front/dist`).
-- Single shared PostgreSQL database accessed directly by all coupled modules (`Usuarios`, `Catálogo`, `Pedidos`, `Reportes`).
-- Prometheus metrics exposed at `/metrics` and visualized in a pre-provisioned Grafana dashboard.
-- Separate load testing and fault simulation console at `/atacar`.
+- `monolito/`: Traditional coupled monolith (`1x Deploy`, single shared PostgreSQL schema, shared event loop, single point of failure).
+- `monolito-modular/`: Modular monolith (`1x Deploy`, 4 isolated PostgreSQL schemas, public module contracts, in-process EventBus, Bulkhead pool, bounded cache, and Circuit Breaker on Reportes).
 
-## Running the Project
-
-1. Start PostgreSQL, Prometheus, and Grafana:
+## Running Traditional Monolith (`monolito/`)
 
 ```bash
+cd monolito
 docker compose up -d
-```
-
-2. Build the frontend:
-
-```bash
-cd front
-npm install
-npm run build
-```
-
-3. Install backend dependencies and start the monolith:
-
-```bash
-cd back
-pip install -r requirements.txt
+cd front && npm install && npm run build
+cd ../back && pip install -r requirements.txt
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
 ```
 
-## Endpoints
+- App: `http://localhost:8000`
+- Testing Console: `http://localhost:8000/atacar`
+- Grafana: `http://localhost:3005`
 
-- Main App: `http://localhost:8000`
-- Testing & Monitoring Console: `http://localhost:8000/atacar`
-- Grafana Dashboard: `http://localhost:3005`
-- Prometheus Targets: `http://localhost:9090/targets`
+## Running Modular Monolith (`monolito-modular/`)
+
+```bash
+cd monolito-modular
+docker compose up -d
+cd front && npm install && npm run build
+cd ../back && pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 8001 --workers 1
+```
+
+- App: `http://localhost:8001`
+- Testing Console: `http://localhost:8001/atacar`
+- Grafana: `http://localhost:3006`
